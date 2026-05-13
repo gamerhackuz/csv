@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSV Viewer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f1f5f9;min-height:100vh;padding:20px}
+.container{background:white;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.1);padding:20px;max-width:700px;margin:auto}
+h2{text-align:center;margin-bottom:15px;color:#0f172a}
+input[type=file]{display:none}
+label{display:block;padding:12px;background:#3b82f6;color:white;border-radius:8px;text-align:center;cursor:pointer;margin-bottom:15px}
+label:hover{background:#2563eb}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#f8fafc;font-weight:600;color:#475569}
+.btns{display:flex;gap:10px;margin-top:15px}
+button{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;color:white;font-weight:500}
+.exp{background:#10b981}
+button:hover{opacity:0.9}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>📊 CSV Viewer</h2>
+  <label for="csv">📁 CSV Fayl Yuklash</label>
+  <input type="file" id="csv" accept=".csv" onchange="loadCSV(event)">
+  <div class="table-wrap"><table id="tbl"></table></div>
+  <div class="btns"><button class="exp" onclick="exportJSON()">📤 JSON Export</button></div>
+</div>
+<script>
+let data=[];
+function loadCSV(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const rows=ev.target.result.split('\n').map(l=>l.split(',').map(c=>c.trim())).filter(r=>r.length>1);
+    if(rows.length===0)return;
+    const headers=rows[0];data=rows.slice(1).map(r=>{const o={};headers.forEach((h,i)=>o[h]=r[i]||'');return o;});
+    let html=`<tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+    data.forEach(row=>html+=`<tr>${headers.map(h=>`<td>${row[h]}</td>`).join('')}</tr>`);
+    document.getElementById('tbl').innerHTML=html;
+  };
+  r.readAsText(f);
+}
+function exportJSON(){
+  if(data.length===0)return alert("Avval CSV yuklang!");
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='data.json';a.click();
+}
+</script>
+</body>
+</html>
